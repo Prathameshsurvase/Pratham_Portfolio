@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { Playfair_Display, Caveat, Lora, IBM_Plex_Mono } from "next/font/google";
+import "./globals.css";
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "700", "900"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
+});
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-caveat",
+});
+const lora = Lora({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-lora",
+});
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
+});
+
+export const metadata: Metadata = {
+  title: "Pratham — Portfolio",
+  description: "UI/UX Designer & Vibe Coder",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${playfair.variable} ${caveat.variable} ${lora.variable} ${plexMono.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}

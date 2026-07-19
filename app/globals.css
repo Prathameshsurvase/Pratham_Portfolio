@@ -1,0 +1,841 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============ DESIGN TOKENS ============ */
+:root {
+  --bg: #f5f2eb;
+  --ink: #1a1208;
+  --muted: #6b5d4f;
+  --accent: #c0392b;
+  --accent-blue: #3366dd;
+  --grid-line: rgba(26, 18, 8, 0.09);
+  --line: rgba(26, 18, 8, 0.13);
+  --tape: rgba(180, 200, 240, 0.55);
+  --rule-h: 28px;
+}
+
+* { box-sizing: border-box; }
+
+/* ============ BASE — GRID PAPER ============ */
+html, body {
+  margin: 0; padding: 0;
+  background-color: var(--bg);
+  background-image:
+    /* vertical grid lines */
+    repeating-linear-gradient(
+      to right,
+      transparent,
+      transparent 27px,
+      var(--grid-line) 27px,
+      var(--grid-line) 28px
+    ),
+    /* horizontal grid lines */
+    repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 27px,
+      var(--grid-line) 27px,
+      var(--grid-line) 28px
+    );
+  color: var(--ink);
+  font-family: var(--font-lora), Georgia, serif;
+  overflow-x: hidden;
+}
+html.locked, html.locked body { overflow: hidden; height: 100%; }
+
+/* ============ CUBE CANVAS — UNTOUCHED ============ */
+#cube-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease;
+}
+#cube-canvas.cube-recede {
+  transform: scale(0.86) translateX(2%) !important;
+  filter: saturate(0.75) !important;
+}
+#leader-svg { display: none !important; }
+
+/* ============ LOADER ============ */
+#loader {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 14vh; background: transparent; transition: opacity 0.7s ease;
+}
+#loader.hidden { opacity: 0; pointer-events: none; }
+#loader .loader-label {
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.1rem; color: var(--muted); margin-bottom: 14px;
+}
+#loader .loader-track { width: 200px; height: 1.5px; background: var(--line); position: relative; overflow: hidden; }
+#loader .loader-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--accent); }
+
+/* ============ HEADER — JOURNAL MASTHEAD ============ */
+header.site-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 5vw;
+  height: 54px;
+  border-bottom: 2px solid var(--ink);
+  background: rgba(247, 243, 236, 0.97);
+  backdrop-filter: blur(4px);
+  opacity: 0; transition: opacity 0.8s ease 0.2s;
+}
+header.site-header.show { opacity: 1; }
+header.site-header .masthead-left {
+  font-family: var(--font-caveat), cursive;
+  font-size: 0.9rem; color: var(--muted);
+  display: flex; align-items: center; gap: 6px;
+}
+header.site-header .logo {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.05rem; font-weight: 700; font-style: italic;
+  color: var(--ink); text-align: center;
+}
+header.site-header nav { display: flex; gap: 24px; justify-content: flex-end; }
+header.site-header nav a {
+  font-family: var(--font-caveat), cursive;
+  font-size: 1rem; color: var(--muted); text-decoration: none;
+  position: relative; transition: color 0.2s;
+}
+header.site-header nav a::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 1.5px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.25s ease;
+}
+header.site-header nav a:hover { color: var(--ink); }
+header.site-header nav a:hover::after { transform: scaleX(1); }
+
+/* ============ MAIN CONTENT ============ */
+#main-content { position: relative; z-index: 2; opacity: 0; transition: opacity 0.9s ease; }
+#main-content.show { opacity: 1; }
+
+/* ============ STORY SECTIONS ============ */
+.story-section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 80px 6vw 0;
+}
+.story-section.tall { min-height: 150vh; }
+.story-section.center { justify-content: center; text-align: left; }
+.story-section.left  { justify-content: flex-start; }
+.story-section.right { justify-content: flex-end; }
+
+/* ============ STORY TEXT — TRULY FRAMELESS ============ */
+.story-text {
+  position: relative;
+  max-width: 440px;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0;
+  opacity: 0;
+  transform: translateY(20px);
+}
+.story-text::before, .story-text::after { display: none !important; }
+
+/* ============ SECTION LABEL — HANDWRITTEN ============ */
+.tag {
+  display: block;
+  font-family: var(--font-caveat), cursive;
+  font-size: 0.95rem; color: var(--muted);
+  letter-spacing: 0.04em; margin-bottom: 0.5rem;
+}
+
+/* ============ SECTION RULE ============ */
+.section-rule {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  background: var(--ink);
+  margin: 0.5rem 0 1.2rem;
+}
+
+/* ============ TYPOGRAPHY ============ */
+h1, h2, h3 { font-family: var(--font-playfair), Georgia, serif; color: var(--ink); margin: 0; }
+h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 900; font-style: italic; line-height: 1.08; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; font-style: italic; line-height: 1.18; }
+h3 { font-size: 1rem; font-weight: 700; font-style: italic; }
+p { font-family: var(--font-lora), Georgia, serif; color: var(--muted); font-size: 0.96rem; line-height: 1.75; margin: 0; }
+
+/* ============ INK UNDERLINE ============ */
+.ink-underline {
+  position: relative; display: inline;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='8' viewBox='0 0 200 8'%3E%3Cpath d='M2 6 Q50 2 100 5 Q150 8 198 4' stroke='%232255cc' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: 0 100%; background-size: 100% 8px;
+  padding-bottom: 4px;
+}
+
+/* ============ HERO ============ */
+.pulse-dot {
+  display: inline-block; width: 7px; height: 7px;
+  background: var(--accent); border-radius: 50%;
+  animation: pulse-glow 1.5s infinite alternate;
+  vertical-align: middle;
+}
+
+/* Restrained headline — editorial, not billboard */
+.hero-h1 {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1.1;
+  color: var(--ink);
+  margin: 0.5rem 0 0;
+}
+
+/* Single-line descriptor */
+.hero-sub {
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.05rem;
+  color: var(--muted);
+  margin: 0.9rem 0 0;
+  line-height: 1.4;
+}
+
+/* diary quote — no box, just a left indent and italic */
+.diary-callout {
+  margin: 1.2rem 0;
+  padding-left: 1.2rem;
+  border-left: 2px solid var(--ink);
+}
+.diary-callout p {
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.15rem; line-height: 1.5; color: var(--ink); font-style: italic;
+}
+
+/* Hero stats + terminal removed — no longer in markup */
+
+/* ============ CTA BUTTON — RUBBER STAMP ============ */
+.cta-button {
+  display: inline-block; margin-top: 1.2rem; padding: 10px 26px;
+  font-family: var(--font-caveat), cursive; font-size: 1.1rem;
+  color: var(--ink); background: transparent; text-decoration: none;
+  border: 2px solid var(--ink); border-radius: 2px;
+  position: relative; transition: all 0.22s ease;
+}
+.cta-button::after { content: ''; position: absolute; inset: 3px; border: 1px solid var(--ink); opacity: 0.25; pointer-events: none; }
+.cta-button:hover { background: var(--ink); color: var(--bg); }
+
+.hero-row { display: flex; align-items: center; gap: 18px; margin-top: 1.1rem; }
+.hero-row .cta-button { margin-top: 0; }
+.social-row { display: flex; gap: 8px; }
+.social-row a {
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border: 1.5px solid var(--line);
+  border-radius: 50%; color: var(--ink); text-decoration: none; transition: border-color 0.2s, color 0.2s;
+}
+.social-row a:hover { border-color: var(--accent); color: var(--accent); }
+.social-row svg { width: 14px; height: 14px; }
+
+.pulse-dot { display: inline-block; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: pulse-glow 1.5s infinite alternate; }
+@keyframes pulse-glow { 0% { transform: scale(0.85); opacity: 0.5; } 100% { transform: scale(1.2); opacity: 1; } }
+
+/* ============ EDITORIAL DIVIDER ============ */
+.ed-divider {
+  display: flex; align-items: center; gap: 10px;
+  margin: 1.4rem 0 0.8rem;
+  font-family: var(--font-caveat), cursive; font-size: 0.82rem; color: var(--muted);
+}
+.ed-divider::before, .ed-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* ============ TOOLS — EDITORIAL SPEC SHEET ============ */
+.tools-list { display: flex; flex-direction: column; gap: 0; margin-top: 1rem; }
+.tools-row {
+  display: flex; align-items: baseline; gap: 0;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.tools-row:last-child { border-bottom: none; }
+.tools-row-label {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 0.95rem; font-weight: 700; font-style: italic;
+  color: var(--ink); min-width: 160px; flex-shrink: 0;
+}
+.tools-row-dots {
+  flex: 1;
+  border-bottom: 1px dotted var(--muted);
+  margin: 0 8px 3px;
+  opacity: 0.4;
+}
+.tools-row-value {
+  font-family: var(--font-lora), Georgia, serif;
+  font-size: 0.88rem; color: var(--muted);
+  text-align: right; flex-shrink: 0;
+}
+
+/* Experience fade-in animation only — no box */
+.experience-active-card { animation: expCardFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+.timeline-role {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.15rem; font-weight: 700; font-style: italic; color: var(--ink); margin: 0;
+}
+.timeline-meta {
+  font-family: var(--font-caveat), cursive; font-size: 0.92rem; color: var(--muted);
+  margin: 0.2rem 0 0.8rem; display: flex; align-items: center; gap: 8px;
+}
+.timeline-meta::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.timeline-bullets { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.timeline-bullets li {
+  font-family: var(--font-lora), Georgia, serif; font-size: 0.9rem; color: var(--muted); line-height: 1.6;
+  padding-left: 1.1rem; position: relative;
+}
+.timeline-bullets li::before { content: '—'; position: absolute; left: 0; color: var(--accent); }
+
+/* ============ PROJECTS — EDITORIAL RUNNING LIST ============ */
+.projects-list { display: flex; flex-direction: column; margin-top: 1rem; }
+
+.project-entry {
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--line);
+  position: relative;
+}
+.project-entry:last-child { border-bottom: 1px solid var(--line); }
+
+.project-entry-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; margin-bottom: 0.4rem;
+}
+.project-num {
+  font-family: var(--font-caveat), cursive; font-size: 0.85rem;
+  color: var(--accent); font-weight: 700; flex-shrink: 0;
+}
+.project-entry h3 {
+  font-size: 1.1rem; font-style: italic; margin: 0;
+  flex: 1;
+}
+.project-entry > p {
+  font-size: 0.9rem; line-height: 1.6; color: var(--muted); margin-bottom: 0.6rem;
+}
+.project-info-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem 1.2rem;
+  border-top: 1px dashed rgba(26,18,8,0.1); padding-top: 0.5rem; margin-top: 0.5rem;
+}
+.project-info-item {
+  font-size: 0.82rem; line-height: 1.45; color: var(--muted);
+}
+.project-info-item strong { color: var(--ink); font-weight: 600; }
+
+/* ============ CTA SECTION ============ */
+.role { font-family: var(--font-caveat), cursive; font-size: 1rem; color: var(--accent); margin: 0 0 0.8rem; }
+
+/* ============ FOOTER ============ */
+footer.site-footer {
+  position: relative; z-index: 2;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 6vw;
+  font-family: var(--font-caveat), cursive; font-size: 0.95rem; color: var(--muted);
+  border-top: 2px solid var(--ink);
+}
+footer.site-footer a { color: var(--muted); text-decoration: none; }
+footer.site-footer a:hover { color: var(--ink); }
+
+/* ============ HUD ============ */
+.hud {
+  position: fixed; bottom: 24px; right: 24px; z-index: 3; pointer-events: auto;
+  border: 1.5px solid var(--ink); background: var(--bg); border-radius: 50%;
+  width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.6s ease;
+}
+.hud > div { width:100%; height:100%; display:flex !important; align-items:center !important; justify-content:center !important; margin:0 !important; }
+.hud.show { opacity: 1; }
+.hud .move { display: none !important; }
+.hud .progress-track { display: none !important; }
+.hud .caption { display: none !important; }
+.hud .mute-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; transition: color 0.15s; }
+.hud .mute-btn:hover { color: var(--accent); }
+
+/* ============ CURSOR ============ */
+* { cursor: none !important; }
+#custom-cursor {
+  width: 8px; height: 8px; background: var(--ink); border-radius: 50%;
+  position: fixed; top: 0; left: 0; pointer-events: none; z-index: 10000;
+  transform: translate3d(-100px, -100px, 0);
+  transition: width 0.18s ease, height 0.18s ease, background-color 0.18s ease;
+  mix-blend-mode: multiply; will-change: transform;
+}
+#custom-cursor.is-hovering { width: 14px; height: 14px; background: var(--accent); }
+#cursor-ring {
+  width: 40px; height: 40px; border: 1.5px solid var(--ink); border-radius: 50%;
+  position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+  transform: translate3d(-100px, -100px, 0); opacity: 0.4;
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), height 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, opacity 0.3s ease;
+  will-change: transform; mix-blend-mode: multiply;
+}
+#cursor-ring.is-hovering { width: 56px; height: 56px; border-color: var(--accent); opacity: 0.65; }
+@media (max-width: 768px) { * { cursor: auto !important; } #custom-cursor, #cursor-ring { display: none !important; } }
+
+/* ============ HIDDEN HUD OVERLAYS ============ */
+.hud-corner { display: none !important; }
+.hud-stats-panel { display: none !important; }
+
+/* ============ SECTION MAX-WIDTHS — NO BACKGROUNDS ============ */
+#sec-hero .story-text       { max-width: 480px; background: none; backdrop-filter: none; padding: 0; }
+#sec-tools .story-text      { max-width: 560px; background: none; backdrop-filter: none; padding: 0; }
+#sec-experience .story-text { max-width: 580px; background: none; backdrop-filter: none; padding: 0; }
+#sec-projects .story-text   { max-width: 580px; background: none; backdrop-filter: none; padding: 0; }
+#sec-cta .story-text        { max-width: 460px; background: none; backdrop-filter: none; padding: 0; }
+#sec-footer-spacer .story-text { background: none; backdrop-filter: none; padding: 0; }
+
+/* ============ CUBE OVERLAP FIX ============
+   Cube x-pos per section:
+     hero:       +1.25  (right side)  → content is left-aligned ✓
+     tools:      -1.68  (left side)   → content is right-aligned, needs left clearance
+     experience:  0     (center)      → content is left-aligned, cube explodes out
+     projects:   -1.68  (left side)   → content is right-aligned, needs left clearance
+     cta:        +1.25  (right side)  → content is left-aligned ✓
+   
+   Fix: right-aligned sections must not start before the cube's screen edge.
+   We guarantee at least 48% left offset so cube (left ~8% to 42% screen) never overlaps.
+============ */
+.story-section.right .story-text {
+  margin-right: 3vw;
+}
+/* Push right-aligned sections' content so it clears the cube's left-side position */
+#sec-tools .story-text,
+#sec-projects .story-text {
+  /* Cube sits at roughly left 5%→46% of the viewport at scale 0.5.
+     Forcing left boundary via margin-left: auto + a hard min-left. */
+  margin-left: auto;
+  margin-right: 3vw;
+}
+
+.story-section.left .story-text {
+  margin-left: 3vw;
+}
+
+/* Experience: cube center — give content clearance on both sides */
+#sec-experience .story-text {
+  margin-left: 3vw;
+}
+
+/* ============ EXP COMPAT ============ */
+.exp-list { margin-top: 1.4rem; display: flex; flex-direction: column; }
+.exp-row { display: flex; align-items: center; gap: 18px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.exp-row:last-child { border-bottom: none; }
+.exp-tile {
+  flex: 0 0 auto; width: 50px; height: 50px; border-radius: 10px; border: 1px solid var(--line);
+  background: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0) 55%), var(--tile-color);
+  box-shadow: inset 0 -5px 8px rgba(0,0,0,0.15), 0 6px 14px -8px rgba(26,18,8,0.3);
+}
+.exp-role { font-family: var(--font-playfair), Georgia, serif; font-weight: 700; font-style: italic; font-size: 0.98rem; color: var(--ink); }
+.exp-meta { font-family: var(--font-caveat), cursive; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+/* ============ DOODLE LAYER ============ */
+#main-content { position: relative; }
+
+@keyframes doodle-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-8px) rotate(2deg); }
+  66%       { transform: translateY(-4px) rotate(-1.5deg); }
+}
+@keyframes doodle-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25%       { transform: rotate(12deg); }
+  75%       { transform: rotate(-9deg); }
+}
+@keyframes doodle-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes doodle-pulse {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%       { transform: scale(1.18); opacity: 0.7; }
+}
+
+/* Existing keyframes referenced by other elements */
+@keyframes spin-slow   { to { transform: rotate(360deg); } }
+@keyframes pulse-glow  { 0% { transform: scale(0.85); opacity: 0.5; } 100% { transform: scale(1.2); opacity: 1; } }
+@keyframes blink       { 0%, 100% { opacity: 0; } 50% { opacity: 0.5; } }
+
+/* ============================================================
+   SCROLL REVEAL — children animate when .story-section.in-view
+   .story-text itself is NOT targeted here (cube engine owns it)
+   ============================================================ */
+
+/* --- fade up --- */
+.fade-up {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.72s ease, transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.in-view .fade-up { opacity: 1; transform: none; }
+
+/* --- fade left --- */
+.fade-left {
+  opacity: 0;
+  transform: translateX(-22px);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.in-view .fade-left { opacity: 1; transform: none; }
+
+/* --- section rule grows from left --- */
+.rule-grow {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.in-view .rule-grow { transform: scaleX(1); }
+
+/* --- word clip (heading word-by-word reveal) --- */
+.word-clip {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.04em;
+  line-height: 1.12;
+}
+.word-clip-inner {
+  display: inline-block;
+  transform: translateY(108%);
+  transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.in-view .word-clip-inner { transform: translateY(0); }
+
+/* --- stagger delays --- */
+.in-view .d1 { transition-delay: 0.05s; }
+.in-view .d2 { transition-delay: 0.14s; }
+.in-view .d3 { transition-delay: 0.23s; }
+.in-view .d4 { transition-delay: 0.32s; }
+.in-view .d5 { transition-delay: 0.41s; }
+.in-view .d6 { transition-delay: 0.50s; }
+.in-view .d7 { transition-delay: 0.59s; }
+.in-view .d8 { transition-delay: 0.68s; }
+
+/* word-clip delays are set inline on each word-clip-inner */
+
+/* --- project entry hover accent --- */
+.project-entry { transition: background 0.25s ease; }
+.project-entry:hover { background: rgba(192, 57, 43, 0.03); }
+
+/* ============================================================
+   CHAPTER DIVIDER — newspaper chapter header between sections
+   ============================================================ */
+.chapter-divider {
+  position: relative;
+  min-height: 24vh;
+  display: flex;
+  align-items: center;
+  padding: 2.4rem 6vw;
+  overflow: visible;
+  z-index: 1;
+  /* Transparent — cube canvas must show through */
+  background: transparent;
+  /* Newspaper double-rule top border */
+  border-top: 3px double var(--ink);
+
+  /* Page-fold entrance: rotates in from "behind" like a newspaper page turning */
+  transform-origin: top center;
+  transform: perspective(900px) rotateX(-22deg) translateY(-14px);
+  opacity: 0;
+  transition:
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.55s ease;
+  will-change: transform, opacity;
+}
+.chapter-divider.in-view {
+  transform: perspective(900px) rotateX(0deg) translateY(0);
+  opacity: 1;
+}
+
+/* Giant ghost numeral watermark */
+.chapter-ghost {
+  position: absolute;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(7rem, 20vw, 14rem);
+  font-weight: 900;
+  font-style: italic;
+  color: var(--ink);
+  opacity: 0.045;
+  right: 5vw;
+  top: 50%;
+  transform: translateY(-52%);
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+  /* Animate ghost numeral: slides up from slightly below */
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1s ease;
+}
+/* Ghost animates to a more centered position on in-view */
+.chapter-divider.in-view .chapter-ghost {
+  transform: translateY(-50%);
+}
+
+.chapter-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* Ink rule — draws from left (delay so it fires after the fold opens) */
+.chapter-rule {
+  height: 1.5px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+}
+.chapter-divider.in-view .chapter-rule {
+  transform: scaleX(1);
+}
+
+/* Meta row */
+.chapter-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.chapter-eyebrow {
+  font-family: var(--font-caveat), cursive;
+  font-size: 0.9rem;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 0.5s ease 0.5s, transform 0.5s ease 0.5s;
+}
+.chapter-divider.in-view .chapter-eyebrow {
+  opacity: 1;
+  transform: none;
+}
+.chapter-note {
+  font-family: var(--font-caveat), cursive;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+/* Chapter label — Playfair italic, large */
+.chapter-label {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(1.7rem, 4.5vw, 3rem);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--ink);
+  line-height: 1.08;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+/* ============================================================
+   STAMP-IN — rubber stamp entrance for .tag elements
+   ============================================================ */
+.stamp-in {
+  opacity: 0;
+  transform: scale(1.15) rotate(-1.5deg);
+  transition: none; /* driven by animation */
+}
+.in-view .stamp-in {
+  animation: stamp-arrive 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) 0.05s forwards;
+}
+@keyframes stamp-arrive {
+  0%   { opacity: 0; transform: scale(1.18) rotate(-2deg); filter: blur(1px); }
+  45%  { opacity: 1; transform: scale(0.96) rotate(0.5deg); filter: blur(0); }
+  65%  { transform: scale(1.03) rotate(-0.3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+}
+
+/* Override fade-left for .tag — use stamp instead */
+.tag.fade-left {
+  transform: none !important; /* stamp animation handles transform */
+}
+
+/* ============================================================
+   SECTION INCOMING — slight parallax lift on story-section
+   entrance (adds cinematic depth without touching cube logic)
+   ============================================================ */
+.story-section {
+  /* perspective for subtle 3D card feel on entrance */
+  perspective: 1200px;
+}
+
+
+/* ============================================================
+   ZINE / SCRAPBOOK AESTHETIC
+   ============================================================ */
+
+/* --- Story-text: scrapbook card with tape strip top --- */
+.story-text {
+  position: relative;
+}
+
+/* Tape strip — blue translucent washi tape across the top */
+.story-text::before {
+  content: '';
+  display: block !important;
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 64px;
+  height: 22px;
+  background: var(--tape);
+  border-radius: 2px;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+
+/* Second tape strip at bottom-right on alternate sections */
+.story-section.right .story-text::after {
+  content: '';
+  display: block !important;
+  position: absolute;
+  bottom: -10px;
+  right: 8px;
+  width: 48px;
+  height: 18px;
+  background: rgba(255, 210, 150, 0.55); /* warm amber tape */
+  border-radius: 2px;
+  transform: rotate(2deg);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Slight tilt — each section adds rotation to the whole section (not story-text, which cube engine owns) */
+#sec-hero       { --section-tilt: -0.6deg; }
+#sec-tools      { --section-tilt:  0.8deg; }
+#sec-experience { --section-tilt: -0.4deg; }
+#sec-projects   { --section-tilt:  0.5deg; }
+#sec-cta        { --section-tilt: -0.7deg; }
+
+
+/* --- Zine metadata bar (top of each section) --- */
+.zine-meta {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  font-family: var(--font-caveat), cursive;
+  font-size: 0.8rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+}
+.zine-meta span { opacity: 0.7; }
+.zine-meta .zine-meta-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--accent); opacity: 0.6; flex-shrink: 0;
+}
+
+/* --- Handwritten annotation (asterisk-wrapped text) --- */
+.zine-note {
+  font-family: var(--font-caveat), cursive;
+  font-size: 1rem;
+  color: var(--muted);
+  font-style: italic;
+  letter-spacing: 0.01em;
+  display: block;
+  margin: 0.8rem 0;
+}
+.zine-note::before { content: '*'; color: var(--accent); margin-right: 2px; }
+.zine-note::after  { content: '*'; color: var(--accent); margin-left: 2px; }
+
+/* --- Blue scribble underline (hand-drawn feel like the reference) --- */
+.scribble {
+  position: relative;
+  display: inline;
+}
+.scribble::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  bottom: -3px;
+  height: 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='6' viewBox='0 0 120 6'%3E%3Cpath d='M0 4 Q15 1 30 4 Q45 7 60 3 Q75 0 90 4 Q105 7 120 3' stroke='%233366dd' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 120px 6px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+/* --- Polaroid photo card --- */
+.polaroid {
+  background: #fff;
+  padding: 8px 8px 28px;
+  box-shadow: 2px 4px 14px rgba(26,18,8,0.13);
+  border: 1px solid rgba(26,18,8,0.08);
+  display: inline-block;
+  position: relative;
+  margin: 0.6rem 0;
+}
+.polaroid-img {
+  width: 100%;
+  display: block;
+  background: #e8e2d8;
+  min-height: 90px;
+  object-fit: cover;
+}
+.polaroid-caption {
+  position: absolute;
+  bottom: 5px; left: 0; right: 0;
+  text-align: center;
+  font-family: var(--font-caveat), cursive;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Angled polaroid variants */
+.polaroid.tilt-l { transform: rotate(-3deg); }
+.polaroid.tilt-r { transform: rotate(2.5deg); }
+
+/* --- Rubber stamp block (like "let's go To The Beach") --- */
+.zine-stamp {
+  display: inline-block;
+  border: 2.5px solid var(--ink);
+  padding: 6px 16px 8px;
+  font-family: var(--font-playfair), Georgia, serif;
+  color: var(--ink);
+  text-align: center;
+  transform: rotate(-2deg);
+  margin: 0.8rem 0;
+  position: relative;
+}
+.zine-stamp::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--ink);
+  opacity: 0.3;
+  pointer-events: none;
+}
+.zine-stamp-big {
+  font-size: 1.4rem; font-weight: 900; font-style: italic;
+  display: block; line-height: 1.1;
+}
+.zine-stamp-small {
+  font-family: var(--font-caveat), cursive;
+  font-size: 0.7rem; color: var(--muted); display: block;
+  letter-spacing: 0.06em;
+}
+
+/* --- Section divider: transparent, minimal --- */
+.chapter-divider { border-top-color: var(--ink); }
+
+/* --- Doodles: override to be more visible on grid paper --- */
+#main-content [aria-hidden="true"] svg {
+  filter: none;
+}
+
+
+/* ============================================================
+   SECTION INCOMING — slight parallax lift on story-section
+   entrance (adds cinematic depth without touching cube logic)
+   ============================================================ */
+.story-section {
+  /* perspective for subtle 3D card feel on entrance */
+  perspective: 1200px;
+}
+
+
+
