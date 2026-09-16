@@ -25,7 +25,6 @@ export const JOURNEY: JourneyStop[] = [
     role: "UI/UX Designer",
     company: "INFOTEK Solutions",
     meta: "Jun 2025 — Present · Vadodara, India (On-site)",
-    badge: "✦ Current Senior Role",
     clientSites: [
       { name: "Ziplogyx", url: "https://ziplogyx.in/", domain: "ziplogyx.in" },
       { name: "Ziplogyx (Mockup 1)", url: "https://ziplogyx.infotekindia.net/", domain: "infotekindia.net" },
@@ -65,7 +64,6 @@ export const JOURNEY: JourneyStop[] = [
     role: "Web & UI Designer",
     company: "IMS Group",
     meta: "Aug 2024 — Jun 2025 · Ahmedabad, India",
-    badge: "Webflow & No-Code Systems",
     projects: ["IMS Portfolio Platform", "Corporate Brand Systems", "Website Revamping", "Website Designing"],
     bullets: [
       "Designed and launched brand portals and no-code web architectures utilizing Webflow, Duda, and modern frameworks.",
@@ -79,7 +77,6 @@ export const JOURNEY: JourneyStop[] = [
     role: "UI/UX Designer",
     company: "BMBC Foundation",
     meta: "Apr 2024 — Jul 2024 · Remote (US Clients)",
-    badge: "US Client Collaboration",
     projects: ["CRM", "Website Designing"],
     bullets: [
       "Collaborated directly with US-based stakeholders to design engaging dashboards and website revamps.",
@@ -109,8 +106,7 @@ export const JOURNEY: JourneyStop[] = [
     role: "UI/UX Intern",
     company: "CH Developers",
     meta: "Apr 2023 — Oct 2023 · Remote",
-    badge: "Mobile & Web Foundations",
-    projects: ["Mobile UI", "Crypsii Crypto App", "FarmClub E-Commerce UI"],
+    projects: ["Crypto App", "Calligraphy App"],
     bullets: [
       "Designed the mobile application UI for Crypsii, an intuitive crypto news and market platform.",
       "Created clean, user-friendly e-commerce web and mobile designs for plant-based platform FarmClub.",

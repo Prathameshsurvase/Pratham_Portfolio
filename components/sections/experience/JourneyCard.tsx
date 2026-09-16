@@ -116,6 +116,7 @@ export default function JourneyCard({ item, index }: { item: JourneyStop; index:
           </div>
         )}
 
+        {/* Skills pills commented out for now
         {item.skills && item.skills.length > 0 && (
           <div className="timeline-skills-wrap">
             {item.skills.map((skill) => (
@@ -125,6 +126,7 @@ export default function JourneyCard({ item, index }: { item: JourneyStop; index:
             ))}
           </div>
         )}
+        */}
       </div>
     </article>
   );

@@ -336,7 +336,7 @@ export default function Projects() {
 
         <div className="projects-folder-header fade-up d2">
           <span className="zine-note">
-            Production client platforms architected at INFOTEK Solutions across enterprise logistics, CRM systems, mobile apps, and web tools. Click any card to explore.
+            Production client platforms architected at INFOTEK Solutions across enterprise logistics, CRM systems, mobile apps, and web tools.
           </span>
         </div>
 
@@ -369,7 +369,7 @@ export default function Projects() {
                 data-title={proj.title}
                 style={{ "--folder-accent": accentColor } as React.CSSProperties}
                 onMouseEnter={() => handleFolderHover(proj)}
-                onClick={() => setSelectedCase(proj)}
+                // onClick={() => setSelectedCase(proj)} /* Popup commented out for now */
               >
                 {/* 1. Clean Top Folder Tab (Left-Aligned) */}
                 <div className="folder-tab-bar">
@@ -417,17 +417,18 @@ export default function Projects() {
           })}
         </div>
 
-        {/* Project interaction note */}
+        {/* Sarcastic footer note */}
         <div className="folder-footer-hint fade-up d4">
-          <span>📁 Click any project to explore full case study, workflows &amp; metrics</span>
+          <span>📁 Stop clicking, they don&apos;t open — yes, I saw you try.</span>
         </div>
 
       </div>
 
       {/* ============================================================
           EXECUTIVE CASE DOSSIER MODAL (Deep-dive on folder click)
-          ============================================================ */}
-      {mounted && selectedCase && createPortal(
+          [COMMENTED OUT FOR NOW]
+          ============================================================
+      mounted && selectedCase && createPortal(
         <div
           className="dossier-modal-overlay"
           onClick={() => setSelectedCase(null)}
@@ -439,7 +440,6 @@ export default function Projects() {
             className="dossier-modal-card"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
             <div className="dossier-modal-header">
               <div className="dossier-header-badge">
                 <span className="dossier-tab-pill">🏢 INFOTEK Solutions</span>
@@ -455,9 +455,7 @@ export default function Projects() {
               </button>
             </div>
 
-            {/* Modal Body */}
             <div className="dossier-modal-content">
-              {/* Left/Top: Browser Preview Frame */}
               <div className="dossier-visual-frame">
                 <div className="dossier-browser-bar">
                   <div className="browser-dots" aria-hidden="true">
@@ -482,7 +480,6 @@ export default function Projects() {
                 <span className="dossier-caption">{selectedCase.imageCaption}</span>
               </div>
 
-              {/* Right/Bottom: Case Briefing */}
               <div className="dossier-briefing">
                 <div className="dossier-company-lead">
                   <span className="dossier-company-badge">🏢 INFOTEK Solutions</span>
@@ -491,7 +488,6 @@ export default function Projects() {
                 <h2 className="dossier-title">{selectedCase.title}</h2>
                 <p className="dossier-summary">{selectedCase.summary}</p>
 
-                {/* Key Metrics Grid */}
                 <div className="dossier-metrics-grid">
                   {selectedCase.metrics.map((m) => (
                     <div key={m.label} className="dossier-metric-box">
@@ -501,7 +497,6 @@ export default function Projects() {
                   ))}
                 </div>
 
-                {/* 3-Point Problem-Solving Narrative */}
                 <div className="dossier-narrative-block">
                   <div className="narrative-row">
                     <span className="narrative-tag tag-problem">🔴 Friction &amp; Problem</span>
@@ -517,14 +512,12 @@ export default function Projects() {
                   </div>
                 </div>
 
-                {/* Tech Stack Pills */}
                 <div className="dossier-stack-pills">
                   {selectedCase.stack.map((s) => (
                     <span key={s} className="stack-pill">{s}</span>
                   ))}
                 </div>
 
-                {/* Actions */}
                 {selectedCase.links.length > 0 && (
                   <div className="dossier-links-row">
                     {selectedCase.links.map((link) => (
@@ -545,7 +538,8 @@ export default function Projects() {
           </div>
         </div>,
         document.body
-      )}
+      )
+      */}
     </section>
   );
 }
