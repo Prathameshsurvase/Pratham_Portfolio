@@ -20,10 +20,6 @@ export default function Hero() {
 
         {/* Zine metadata bar */}
         <div className="zine-meta fade-up d1">
-          <span>2026</span>
-          <span className="zine-meta-dot" />
-          <span>@prathameshsurvase31</span>
-          <span className="zine-meta-dot" />
           <span>{CANDIDATE_LOCATION}</span>
         </div>
 

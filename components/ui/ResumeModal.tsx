@@ -32,7 +32,7 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
       <div className="resume-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="resume-modal-header">
           <div>
-            <span className="resume-tag">Official Curriculum Vitae · 2026</span>
+            <span className="resume-tag">Official Curriculum Vitae</span>
             <h2 className="resume-name">Pratham Survase</h2>
             <p className="resume-title">UI/UX Designer &amp; Creative Technologist</p>
             <div className="resume-contact-bar">

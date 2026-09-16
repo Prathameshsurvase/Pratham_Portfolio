@@ -6,7 +6,6 @@ import Tools from "@/components/sections/Tools";
 import Experience from "@/components/sections/Experience";
 import Projects from "@/components/sections/Projects";
 import Cta from "@/components/sections/Cta";
-import SolvedState from "@/components/sections/SolvedState";
 import Doodles from "@/components/ui/Doodles";
 import MarginTrail from "@/components/ui/MarginTrail";
 import ScrollReveal from "@/components/ui/ScrollReveal";
@@ -30,8 +29,8 @@ export default function Home() {
         <Projects />
         <SectionDivider
           num="02"
-          label="Career Experience"
-          note="Phase 02 // Career Journey"
+          label="Career & Education"
+          note="Phase 02 // Experience & Academic Foundation"
         />
         <Experience />
         <SectionDivider
@@ -46,7 +45,6 @@ export default function Home() {
           note="Phase 04 // Next Steps"
         />
         <Cta />
-        <SolvedState />
       </main>
       <Footer />
     </>

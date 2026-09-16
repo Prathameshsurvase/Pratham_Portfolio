@@ -1,5 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+
 /* ============ DESIGN TOKENS ============ */
 :root {
+  --font-instrument: 'Instrument Serif', Georgia, serif;
   --bg: #ffffff;
   --ink: #0f172a;
   --muted: #475569;
@@ -143,12 +146,12 @@ header.site-header .masthead-name {
   white-space: nowrap;
 }
 header.site-header .logo {
-  font-family: var(--font-sans), sans-serif;
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-family: var(--font-instrument), "Instrument Serif", Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 400;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-align: center;
 }
 header.site-header nav, .desktop-nav { display: flex; gap: 20px; align-items: center; justify-content: flex-end; }
@@ -642,6 +645,18 @@ p {
   font-size: 0.95rem;
   box-shadow: 0 0 14px rgba(0, 82, 255, 0.22);
 }
+.timeline-node.node-education {
+  background: #ffffff;
+  border: 2px solid #0052ff;
+  color: #0052ff;
+  font-size: 1.05rem;
+  box-shadow: 0 0 14px rgba(0, 82, 255, 0.22);
+}
+.timeline-stop-card:hover .timeline-node.node-education {
+  transform: scale(1.12);
+  border-color: #0052ff;
+  box-shadow: 0 0 20px rgba(0, 82, 255, 0.38);
+}
 .timeline-content-card {
   flex: 1;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 249, 255, 0.55) 100%);
@@ -714,6 +729,12 @@ p {
   border: 1px solid rgba(0, 245, 155, 0.4);
   box-shadow: 0 0 10px rgba(0, 245, 155, 0.2);
 }
+.timeline-badge.badge-education {
+  color: #0052ff;
+  background: rgba(0, 82, 255, 0.08);
+  border: 1px solid rgba(0, 82, 255, 0.3);
+  box-shadow: 0 0 12px rgba(0, 82, 255, 0.12);
+}
 .timeline-award-banner {
   display: flex;
   align-items: center;
@@ -731,6 +752,27 @@ p {
 }
 .timeline-award-icon {
   font-size: 1.15rem;
+}
+.timeline-education-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  margin: 14px 0 16px;
+  background: linear-gradient(135deg, rgba(0, 82, 255, 0.08) 0%, rgba(0, 210, 255, 0.04) 100%);
+  border-left: 3px solid #0052ff;
+  border: 1px solid rgba(0, 82, 255, 0.22);
+  border-radius: 8px;
+  font-size: 0.90rem;
+  font-weight: 600;
+  color: #0040c7;
+  box-shadow: 0 4px 16px rgba(0, 82, 255, 0.06);
+}
+.timeline-education-icon {
+  font-size: 1.15rem;
+}
+.timeline-education-text {
+  font-family: var(--font-sans), sans-serif;
 }
 .timeline-bullets-list {
   margin: 12px 0 0;
@@ -1800,11 +1842,12 @@ p {
 
 /* ============ FOOTER ============ */
 footer.site-footer {
-  position: relative; z-index: 2;
+  position: relative; z-index: 10;
+  background: #ffffff;
   display: flex; justify-content: space-between; align-items: center;
-  padding: 22px 6vw;
+  padding: 24px 6vw;
   font-family: var(--font-caveat), cursive; font-size: 0.95rem; color: var(--muted);
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid rgba(0, 82, 255, 0.15);
 }
 footer.site-footer a { color: var(--muted); text-decoration: none; }
 footer.site-footer a:hover { color: var(--ink); }
@@ -1945,7 +1988,6 @@ footer.site-footer a:hover { color: var(--ink); }
 #sec-experience .story-text { max-width: 780px; width: 100%; }
 #sec-projects .story-text   { max-width: 1440px !important; width: 100% !important; margin: 0 auto !important; }
 #sec-cta .story-text        { max-width: 560px; }
-#sec-footer-spacer .story-text { background: none; border: none; box-shadow: none; backdrop-filter: none; }
 
 /* ============ CUBE OVERLAP & SPATIAL CLEARANCE ============
    Cube x-pos per section:
@@ -2376,8 +2418,8 @@ footer.site-footer a:hover { color: var(--ink); }
    ============================================================ */
 .margin-trail {
   position: absolute;
-  top: 0; left: 22px;
-  width: 12px;
+  top: 0; bottom: 0; left: 22px;
+  width: 12px; height: 100%;
   z-index: 1;
   pointer-events: none;
 }

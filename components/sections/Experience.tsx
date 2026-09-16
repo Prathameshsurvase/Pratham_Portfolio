@@ -12,7 +12,7 @@ export default function Experience() {
         </h2>
 
         <span className="zine-note fade-up d3">
-          Chronological track record: from foundational UI engineering to senior enterprise product design systems.
+          Chronological track record &amp; academic foundation: from B.Tech Computer Science to senior enterprise product design systems.
         </span>
 
         {/* Vertical Career Roadmap Timeline */}

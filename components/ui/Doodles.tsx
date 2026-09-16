@@ -16,10 +16,8 @@ interface D {
 
 const DOODLES: D[] = [
   // Hero area
-  { id:"d1",  shape:"cloud",           top:"8vh",   left:"3vw",   size:58,  opacity:0.40, rotate:-5,  color:"var(--ink)", anim:"doodle-float 6s ease-in-out infinite 1s" },
   { id:"d2",  shape:"sparkle",         top:"12vh",  right:"11vw", size:32,  opacity:0.45, rotate:0,   color:"var(--muted)", anim:"doodle-float 4s ease-in-out infinite" },
   { id:"d3",  shape:"sparkle",         top:"18vh",  right:"18vw", size:18,  opacity:0.35, rotate:0,   color:"var(--muted)", anim:"doodle-wiggle 3s ease-in-out infinite 0.5s" },
-  { id:"d4",  shape:"smiley",          top:"28vh",  left:"5vw",   size:44,  opacity:0.35, rotate:8,   color:"var(--ink)", anim:"doodle-float 7s ease-in-out infinite 2s" },
   // Tools area
   { id:"d5",  shape:"arrow-down",      top:"48vh",  right:"6vw",  size:46,  opacity:0.45, rotate:-10, color:"var(--ink)", anim:"doodle-float 4.5s ease-in-out infinite" },
   { id:"d6",  shape:"asterisk",        top:"58vh",  left:"7vw",   size:26,  opacity:0.45, rotate:0,   color:"var(--muted)", anim:"doodle-spin 9s linear infinite" },

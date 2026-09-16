@@ -7,11 +7,11 @@ export default function JourneyCard({ item, index }: { item: JourneyStop; index:
   const [isAccordionOpen, setIsAccordionOpen] = useState(false);
 
   return (
-    <article className={`timeline-stop-card ${item.isAward ? "is-award-card" : ""}`}>
+    <article className={`timeline-stop-card ${item.isAward ? "is-award-card" : ""} ${item.isEducation ? "is-education-card" : ""}`}>
       {/* Node indicator */}
       <div className="timeline-node-wrap">
-        <div className={`timeline-node ${item.isAward ? "node-award" : ""}`}>
-          {item.isAward ? "★" : String(item.stop).padStart(2, "0")}
+        <div className={`timeline-node ${item.isAward ? "node-award" : ""} ${item.isEducation ? "node-education" : ""}`}>
+          {item.isAward ? "★" : item.isEducation ? "🎓" : String(item.stop).padStart(2, "0")}
         </div>
         <div className="timeline-node-stem" aria-hidden="true" />
       </div>
@@ -26,7 +26,7 @@ export default function JourneyCard({ item, index }: { item: JourneyStop; index:
           <div className="timeline-card-meta-wrap">
             <span className="timeline-card-date">{item.meta}</span>
             {item.badge && (
-              <span className={`timeline-badge ${item.isAward ? "badge-award" : ""}`}>
+              <span className={`timeline-badge ${item.isAward ? "badge-award" : ""} ${item.isEducation ? "badge-education" : ""}`}>
                 {item.badge}
               </span>
             )}
@@ -40,6 +40,13 @@ export default function JourneyCard({ item, index }: { item: JourneyStop; index:
           </div>
         )}
 
+        {item.educationBanner && (
+          <div className="timeline-education-banner">
+            <span className="timeline-education-icon">🎓</span>
+            <span className="timeline-education-text">{item.educationBanner}</span>
+          </div>
+        )}
+
         <ul className="timeline-bullets-list">
           {item.bullets.map((bullet, i) => (
             <li key={i}>{bullet}</li>
@@ -48,7 +55,9 @@ export default function JourneyCard({ item, index }: { item: JourneyStop; index:
 
         {item.projects && item.projects.length > 0 && (
           <div className="timeline-projects-wrap">
-            <span className="timeline-projects-label">Key Projects:</span>
+            <span className="timeline-projects-label">
+              {item.isEducation ? "Core Focus & Coursework:" : "Key Projects:"}
+            </span>
             <div className="timeline-projects-pills">
               {item.projects.map((proj) => (
                 <span key={proj} className="timeline-project-chip">

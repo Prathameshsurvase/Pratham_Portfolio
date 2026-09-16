@@ -44,8 +44,8 @@ export default function MarginTrail() {
       const wrap = wrapRef.current;
       const path = pathRef.current;
       if (!wrap || !path) return;
-      const height = document.documentElement.scrollHeight;
-      wrap.style.height = `${height}px`;
+      const main = document.getElementById("main-content");
+      const height = main ? main.clientHeight : (wrap.clientHeight || 0);
       path.setAttribute("d", buildWobblePath(height));
 
       const dividers = Array.from(document.querySelectorAll<HTMLElement>(".chapter-divider"));
@@ -59,6 +59,10 @@ export default function MarginTrail() {
       });
     }
     measure();
+
+    const mainEl = document.getElementById("main-content");
+    const ro = mainEl && typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => measure()) : null;
+    if (mainEl && ro) ro.observe(mainEl);
 
     let resizeTimer: ReturnType<typeof setTimeout>;
     const onResize = () => {
@@ -99,6 +103,7 @@ export default function MarginTrail() {
       window.removeEventListener("scroll", onScroll);
       clearTimeout(resizeTimer);
       obs.disconnect();
+      ro?.disconnect();
     };
   }, []);
 

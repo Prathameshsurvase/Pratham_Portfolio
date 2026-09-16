@@ -684,11 +684,13 @@ type CubeMode = "normal" | "experience" | "project-focus";
                 targetZ = -0.15;
               } else {
                 const isRight = parentSection?.classList.contains('right') ?? false;
-                // Horizontal gutter: cube sits outside the heading edge
+                // Horizontal gutter: cube sits in the open opposite half
                 const gutter = Math.max(72, Math.min(140, window.innerWidth * 0.11));
-                const px = isRight ? rect.left - gutter : Math.max(rect.right + gutter, window.innerWidth * 0.70);
-                // Vertical: upper-third of heading block for a natural beside-title feel
-                const py = rect.top + rect.height * 0.35;
+                const px = isRight
+                  ? Math.min(rect.left - gutter, window.innerWidth * 0.24)
+                  : Math.max(rect.right + gutter, window.innerWidth * 0.70);
+                // Vertical: centered beside card for right-aligned sections, upper-third for left-aligned
+                const py = isRight ? rect.top + rect.height * 0.50 : rect.top + rect.height * 0.35;
                 const [wx, wy] = screenToWorld(px, py, 0.15);
                 targetX = wx;
                 targetY = wy;

@@ -16,7 +16,7 @@ export const SOCIAL_LINKS = {
 
 export const CHAPTER_LABELS: Record<string, string> = {
   "sec-projects": "Projects & Work",
-  "sec-experience": "Career Experience",
+  "sec-experience": "Career & Education",
   "sec-tools": "Tech Stack & Systems",
   "sec-cta": "Contact & Collaboration",
 };

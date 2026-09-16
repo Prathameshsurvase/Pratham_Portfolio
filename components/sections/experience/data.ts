@@ -12,6 +12,8 @@ export interface JourneyStop {
   badge?: string;
   isAward?: boolean;
   awardText?: string;
+  isEducation?: boolean;
+  educationBanner?: string;
   bullets: string[];
   skills?: string[];
   projects?: string[];
@@ -112,5 +114,19 @@ export const JOURNEY: JourneyStop[] = [
       "Created clean, user-friendly e-commerce web and mobile designs for plant-based platform FarmClub.",
     ],
     skills: ["Mobile UI", "Wireframing", "Figma Components", "Cross-Browser QA"],
+  },
+  {
+    stop: 6,
+    role: "Bachelor of Technology (B.Tech)",
+    company: "Parul Institute of Technology",
+    meta: "Apr 2019 — Apr 2023 · Vadodara, India",
+    badge: "🎓 Academic Degree",
+    isEducation: true,
+    educationBanner: "Computer Science & Engineering · Four-Year Degree · Parul University",
+    bullets: [
+      "Graduated with a 4-year Bachelor of Technology degree in Computer Science Engineering, mastering software engineering principles, algorithmic problem-solving, and human-computer interaction (HCI).",
+      "Combined technical engineering logic with visual interaction design — establishing the architectural and front-end foundation that powers rapid prototyping, design systems, and AI vibe-coding.",
+    ],
+    skills: ["Computer Science", "Software Engineering", "HCI & UI Design", "Web Architectures", "Algorithms"],
   },
 ];

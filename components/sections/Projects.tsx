@@ -233,7 +233,7 @@ const PROJECTS: CaseStudy[] = [
     title: "Website designing",
     summary: "Award-winning editorial web design portfolio and brand websites combining typographic rhythm, 60 FPS WebGL 3D immersion, and conversion-optimized architectures.",
     role: "Lead Creative Designer & Technologist",
-    year: "2025 — 2026",
+    year: "2025",
     slug: "studio.craft/high-conversion-web",
     badge: "Creative Tech · Web Systems",
     stack: ["Figma", "Three.js", "Modern Typography", "Vanilla CSS", "Responsive Grid", "Claude Code"],
@@ -334,11 +334,6 @@ export default function Projects() {
           <span className="word-clip text-gradient-electric"><span className="word-clip-inner" style={{ transitionDelay: "400ms" }}>on.</span></span>
         </h2>
 
-        <div className="projects-folder-header fade-up d2">
-          <span className="zine-note">
-            Production client platforms architected at INFOTEK Solutions across enterprise logistics, CRM systems, mobile apps, and web tools.
-          </span>
-        </div>
 
         {/* ============================================================
             9 TACTILE FOLDER CARDS (ORGANIZED IN RESPONSIVE GRID)
