@@ -6,6 +6,7 @@ import Tools from "@/components/sections/Tools";
 import Experience from "@/components/sections/Experience";
 import Projects from "@/components/sections/Projects";
 import Cta from "@/components/sections/Cta";
+import SolvedState from "@/components/sections/SolvedState";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import SectionDivider from "@/components/ui/SectionDivider";
 
@@ -41,6 +42,7 @@ export default function Home() {
           note="Phase 04 // Next Steps"
         />
         <Cta />
+        <SolvedState />
       </main>
       <Footer />
     </>

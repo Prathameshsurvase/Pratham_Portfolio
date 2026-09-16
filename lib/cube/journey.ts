@@ -28,6 +28,8 @@ export const SECTION_SPECS: SectionSpec[] = [
   { id: "sec-tools",         pos: [-2.15,  0.15,  0.10], scale: 0.62, rot: [4.4,  4.8],  emphasis: 0.95 },
   // CTA: right-upper — content is LEFT, cube in right half
   { id: "sec-cta",           pos: [ 1.75,  0.40,  0.20], scale: 0.65, rot: [5.2,  6.0],  emphasis: 1.00 },
+  // Solved State (Footer spacer): sits prominently on the left side, fully solved cube showcase
+  { id: "sec-footer-spacer", pos: [-1.85,  0.15,  0.15], scale: 0.68, rot: [6.28,  6.28], emphasis: 1.00 },
 ];
 
 export interface Keyframe {
@@ -181,7 +183,8 @@ export const SOLVE_SECTIONS: SolveSection[] = [
   { id: "sec-projects",      range: [0.08, 0.58] },
   { id: "sec-experience",    range: [0.58, 0.82] },
   { id: "sec-tools",         range: [0.82, 0.92] },
-  { id: "sec-cta",           range: [0.92, 1.00] },
+  { id: "sec-cta",           range: [0.92, 0.98] },
+  { id: "sec-footer-spacer", range: [0.98, 1.00] },
 ];
 
 export interface SolvePoint { p: number; m: number } // p = scroll frac, m = solve-move frac

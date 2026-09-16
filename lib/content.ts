@@ -19,6 +19,7 @@ export const CHAPTER_LABELS: Record<string, string> = {
   "sec-experience": "Career & Education",
   "sec-tools": "Tech Stack & Systems",
   "sec-cta": "Contact & Collaboration",
+  "sec-footer-spacer": "Order out of Chaos",
 };
 
 
