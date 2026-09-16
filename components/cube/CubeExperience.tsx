@@ -15,10 +15,23 @@ import {
   buildRoundedBoxGeometry,
   clearGeometryCache,
   getAllCachedMaterials,
+  getFaceMaterialForKey,
+  homeHasFaceColor,
   makeCornerCapMaterial,
   materialsForCubelet,
+  STICKER_COLORS,
+  type FaceKey,
 } from "@/lib/cube/geometry";
-import { buildKeyframes, getCubeTransform, getScrollProgress, type Keyframe } from "@/lib/cube/journey";
+import {
+  buildKeyframes,
+  buildSolveCurve,
+  getCubeTransform,
+  getScrollProgress,
+  getSolveProgress,
+  type Keyframe,
+  type SolvePoint,
+} from "@/lib/cube/journey";
+import { CHAPTER_LABELS } from "@/lib/content";
 
 const LOADER_DURATION = 3.0; // seconds
 const TICK_COUNT = 20;
@@ -44,18 +57,15 @@ export default function CubeExperience() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const hudCursX = document.getElementById("hud-curs-x");
-    const hudCursY = document.getElementById("hud-curs-y");
     const hudSolvePct = document.getElementById("hud-solve-pct");
     const hudActiveNode = document.getElementById("hud-active-node");
-    const hudRotY = document.getElementById("hud-rot-y");
-    const hudTime = document.getElementById("hud-time");
     const customCursor = document.getElementById("custom-cursor");
     const cursorRing = document.getElementById("cursor-ring");
     let ringX = 0, ringY = 0;
     let isHoveringLink = false;
 
-    const startTime = performance.now();
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     let cursorX = 0;
     let cursorY = 0;
 
@@ -73,14 +83,14 @@ export default function CubeExperience() {
     camera.position.set(0, 0.6, 6.4);
     camera.lookAt(0, 0, 0);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-    const key = new THREE.DirectionalLight(0xffffff, 0.65);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const key = new THREE.DirectionalLight(0xffffff, 0.80);
     key.position.set(5, 8, 6);
     scene.add(key);
-    const fill = new THREE.DirectionalLight(0xffffff, 0.22);
+    const fill = new THREE.DirectionalLight(0xf1f5f9, 0.40);
     fill.position.set(-6, 1, -3);
     scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xffffff, 0.22);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.30);
     rim.position.set(-2, 5, -6);
     scene.add(rim);
 
@@ -93,8 +103,8 @@ export default function CubeExperience() {
     const particlePositions = new Float32Array(particleCount * 3);
     const particleColors = new Float32Array(particleCount * 3);
     
-    const amberColor = new THREE.Color("#c07a1e");
-    const whiteColor = new THREE.Color("#ffffff");
+    const starlightColor = new THREE.Color("#94a3b8");
+    const whiteColor = new THREE.Color("#cbd5e1");
     
     for (let i = 0; i < particleCount; i++) {
       const px = (Math.random() - 0.5) * 16;
@@ -105,7 +115,7 @@ export default function CubeExperience() {
       particlePositions[i * 3 + 1] = py;
       particlePositions[i * 3 + 2] = pz;
       
-      const mixColor = Math.random() > 0.45 ? whiteColor : amberColor;
+      const mixColor = Math.random() > 0.4 ? whiteColor : starlightColor;
       particleColors[i * 3] = mixColor.r;
       particleColors[i * 3 + 1] = mixColor.g;
       particleColors[i * 3 + 2] = mixColor.b;
@@ -126,12 +136,12 @@ export default function CubeExperience() {
     const pTex = new THREE.CanvasTexture(pCanvas);
     
     const particleMaterial = new THREE.PointsMaterial({
-      size: 0.12,
+      size: 0.10,
       map: pTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.7,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.35,
+      blending: THREE.NormalBlending,
       depthWrite: false,
     });
     
@@ -155,8 +165,8 @@ export default function CubeExperience() {
     shadowCanvas.height = 256;
     const shadowCtx = shadowCanvas.getContext("2d")!;
     const grad = shadowCtx.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grad.addColorStop(0, "rgba(20,31,40,0.3)");
-    grad.addColorStop(1, "rgba(20,31,40,0)");
+    grad.addColorStop(0, "rgba(30, 41, 59, 0.12)");
+    grad.addColorStop(1, "rgba(30, 41, 59, 0)");
     shadowCtx.fillStyle = grad;
     shadowCtx.fillRect(0, 0, 256, 256);
     const shadowTex = new THREE.CanvasTexture(shadowCanvas);
@@ -167,7 +177,9 @@ export default function CubeExperience() {
     shadowMesh.rotation.x = -Math.PI / 2;
     scene.add(shadowMesh);
 
-    function applyCubeVisualState(progress: number, isExperience: boolean = false): number {
+type CubeMode = "normal" | "experience" | "project-focus";
+
+    function applyCubeVisualState(progress: number, mode: CubeMode = "normal", focusColorKey?: FaceKey): number {
       const { moveIndex, t, base, move } = getSolveFrame(model, progress);
       const axisVec = AXIS_VEC[move.axis];
       const partialQuat = new THREE.Quaternion().setFromAxisAngle(axisVec, move.angle * t);
@@ -186,7 +198,7 @@ export default function CubeExperience() {
 
         // Apply exploded offset
         if (explodeT > 0.001) {
-          if (isExperience) {
+          if (mode === "experience") {
             // Cinematic staggered progress for each block
             const stagger = (i % 6) * 0.08;
             const maxRange = 1.45;
@@ -224,6 +236,10 @@ export default function CubeExperience() {
             // Subtle interactive mouse puff in other sections
             const dir = mesh.position.clone().normalize();
             mesh.position.addScaledVector(dir, explodeT);
+            if (mode === "project-focus" && focusColorKey && homeHasFaceColor(cubelets[i].home, focusColorKey)) {
+              // Extra separation only for the stickers claiming this project's face
+              mesh.position.addScaledVector(dir, explodeT * 0.4);
+            }
             mesh.scale.setScalar(1.0);
           }
         } else {
@@ -247,7 +263,7 @@ export default function CubeExperience() {
         return rect.top < window.innerHeight / 2 && rect.bottom > window.innerHeight / 2;
       });
       const sectionId = activeEl?.parentElement?.id ?? "";
-      if (sectionId.includes("experience")) return;
+      if (sectionId.includes("experience") || sectionId.includes("projects")) return;
 
       if (canvas) canvas.classList.add("cube-recede");
     }
@@ -257,12 +273,14 @@ export default function CubeExperience() {
 
     let attachedElements: HTMLElement[] = [];
     let keyframes: Keyframe[] = [];
+    let solveCurve: SolvePoint[] = [];
     function recomputeKeyframes() {
       keyframes = buildKeyframes();
+      solveCurve = buildSolveCurve();
 
       // Pick 2 random sections to get heading-adjacent cube positioning (once per session)
       if (headingTrackSet.size === 0) {
-        const all = ["sec-hero", "sec-tools", "sec-experience", "sec-projects", "sec-cta"];
+        const all = ["sec-tools", "sec-experience", "sec-cta"];
         const shuffled = [...all].sort(() => Math.random() - 0.5);
         headingTrackSet = new Set(shuffled.slice(0, 2));
       }
@@ -346,7 +364,12 @@ export default function CubeExperience() {
     let mouseY = -9999;
     let lastMoveIndex = -1;
     let audioCtx: AudioContext | null = null;
-    let isMuted = false;
+    let isMuted = true; // Audio is muted by default respecting user environment
+
+    // Emissive face highlight for whichever project case study is expanded —
+    // all 9 stickers of one face already share a single cached material, so
+    // highlighting is just mutating that one instance.
+    let activeFaceMat: THREE.MeshStandardMaterial | null = null;
 
     const MUTE_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>`;
     const UNMUTE_SVG = `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
@@ -389,6 +412,11 @@ export default function CubeExperience() {
       isMuted = !isMuted;
       if (muteBtn) {
         muteBtn.innerHTML = isMuted ? MUTE_SVG : UNMUTE_SVG;
+        muteBtn.setAttribute("aria-label", isMuted ? "Sound: Off (Click to enable)" : "Sound: On (Click to mute)");
+        muteBtn.setAttribute("title", isMuted ? "Sound: Off (Click to enable)" : "Sound: On (Click to mute)");
+      }
+      if (!isMuted) {
+        initAudio();
       }
     };
     muteBtn?.addEventListener("click", onMuteClick);
@@ -404,6 +432,13 @@ export default function CubeExperience() {
       hudRef.current?.classList.add("show");
       recomputeKeyframes();
     }
+
+    const skipBtn = document.getElementById("skip-intro");
+    const onSkipClick = () => endLoader();
+    skipBtn?.addEventListener("click", onSkipClick);
+
+    // Reduced-motion visitors get a much shorter intro instead of the full 3s scramble.
+    const effectiveLoaderDuration = prefersReducedMotion ? 0.4 : LOADER_DURATION;
 
     const projected = new THREE.Vector3();
     function updateTextFadesAndDistortion() {
@@ -499,16 +534,6 @@ export default function CubeExperience() {
       particles.position.x += (targetPX - particles.position.x) * 0.05;
       particles.position.y += (targetPY - particles.position.y) * 0.05;
 
-      // Update telemetry variables
-      const elapsed = now - startTime;
-      const mm = String(Math.floor(elapsed / 60000)).padStart(2, "0");
-      const ss = String(Math.floor((elapsed % 60000) / 1000)).padStart(2, "0");
-      const ms = String(Math.floor((elapsed % 1000) / 10)).padStart(2, "0");
-      if (hudTime) hudTime.textContent = `UPTIME // ${mm}:${ss}:${ms}`;
-
-      if (hudCursX) hudCursX.textContent = String(Math.round(mouseX));
-      if (hudCursY) hudCursY.textContent = String(Math.round(mouseY));
-
       cursorX += (mouseX - cursorX) * 0.16;
       cursorY += (mouseY - cursorY) * 0.16;
       ringX += (mouseX - ringX) * 0.06;
@@ -530,14 +555,12 @@ export default function CubeExperience() {
         cursorRing.style.transform = `translate3d(${ringX - 20}px, ${ringY - 20}px, 0)`;
       }
 
-      if (hudRotY) hudRotY.textContent = rig.rotation.y.toFixed(3);
-
       if (phase === "loading") {
         loaderElapsed += dt;
-        const lt = Math.min(1, loaderElapsed / LOADER_DURATION);
+        const lt = Math.min(1, loaderElapsed / effectiveLoaderDuration);
         const eased = easeInOutQuad(lt);
         const loaderProgress = 1 - eased; // starts solved (1), ends scrambled (0)
-        applyCubeVisualState(loaderProgress, false);
+        applyCubeVisualState(loaderProgress, "normal");
 
         rig.position.set(0.0, 0.0, 0.0);
         rig.scale.setScalar(0.42);
@@ -554,7 +577,7 @@ export default function CubeExperience() {
         }
 
         if (hudSolvePct) hudSolvePct.textContent = "0%";
-        if (hudActiveNode) hudActiveNode.textContent = "SCRAMBLING";
+        if (hudActiveNode) hudActiveNode.textContent = "Scrambling";
 
         if (lt >= 1) endLoader();
       } else {
@@ -566,25 +589,31 @@ export default function CubeExperience() {
         const progress = getScrollProgress();
         const active = updateTextFadesAndDistortion();
 
-        // Update progress status
-        if (hudSolvePct) hudSolvePct.textContent = `${(progress * 100).toFixed(0)}%`;
-        if (hudActiveNode && active.el) {
-          const sectionId = active.el.parentElement?.id ?? "";
-          let label = "INTRO";
-          if (sectionId.includes("tools")) label = "ALGORITHM";
-          else if (sectionId.includes("experience")) label = "JOURNEY";
-          else if (sectionId.includes("projects")) label = "SOLVED_CHALLENGES";
-          else if (sectionId.includes("cta")) label = "FINAL_MOVE";
-          else if (sectionId.includes("footer")) label = "COMPLETE";
+        const sectionId = active.el?.parentElement?.id ?? "";
+        const isExperienceSection = sectionId.includes("experience");
+        const isProjectsSection = sectionId.includes("projects");
+        const projectsSecEl = document.getElementById("sec-projects");
+        const activeCard = isProjectsSection
+          ? (document.querySelector(".project-feature-card.is-active, .project-feature-card, .project-entry.is-expanded") as HTMLElement | null)
+          : null;
+        const focusColorKey = (projectsSecEl?.dataset.activeFace as FaceKey | undefined)
+          ?? (activeCard?.dataset.faceColor as FaceKey | undefined);
+
+        // Cube's solve state is paced by section (Projects owns the bulk of
+        // the 24-move solve), not smeared evenly across the whole page.
+        const solveP = getSolveProgress(solveCurve, progress);
+
+        // Update progress status — the visible "case file" HUD
+        if (hudSolvePct) hudSolvePct.textContent = `${(solveP * 100).toFixed(0)}%`;
+        if (hudActiveNode) {
+          let label = CHAPTER_LABELS[sectionId] ?? (sectionId.includes("footer") ? "Complete" : "Intro");
+          const activeTitle = projectsSecEl?.dataset.activeTitle ?? activeCard?.dataset.title;
+          if (isProjectsSection && activeTitle) label = activeTitle;
           hudActiveNode.textContent = label;
         }
 
-        // Hover detection & Experience Section Explosion:
-        const sectionId = active.el?.parentElement?.id ?? "";
-        const isExperienceSection = sectionId.includes("experience");
-
-        // Force disable cube-recede in the experience section to prevent opacity drop / white wash-out
-        if (isExperienceSection && canvas && canvas.classList.contains("cube-recede")) {
+        // Force disable cube-recede in the experience and projects sections to prevent opacity drop / white wash-out
+        if ((isExperienceSection || isProjectsSection) && canvas && canvas.classList.contains("cube-recede")) {
           canvas.classList.remove("cube-recede");
         }
 
@@ -599,11 +628,31 @@ export default function CubeExperience() {
         } else if (isHovered) {
           targetExplode = 0.32; // Subtle puff on mouse hover in other sections
         }
+        if (prefersReducedMotion) targetExplode = Math.min(targetExplode, 0.25);
 
         const lerpSpeed = targetExplode > explodeT ? 0.08 : 0.024; // Quick blast-off, but very slow, smooth cinematic glide on assembly!
         explodeT += (targetExplode - explodeT) * lerpSpeed;
 
-        const moveIndex = applyCubeVisualState(progress, isExperienceSection);
+        const mode: CubeMode = isExperienceSection
+          ? "experience"
+          : isProjectsSection && focusColorKey
+            ? "project-focus"
+            : "normal";
+        const moveIndex = applyCubeVisualState(solveP, mode, focusColorKey);
+
+        // Emissive glow on the expanded project's claimed face (decays back
+        // to 0 on every cached material when nothing is expanded).
+        const nextFaceMat = focusColorKey ? getFaceMaterialForKey(focusColorKey) : null;
+        if (nextFaceMat !== activeFaceMat) activeFaceMat = nextFaceMat;
+        if (activeFaceMat && focusColorKey) {
+          const targetColor = new THREE.Color(STICKER_COLORS[focusColorKey]);
+          activeFaceMat.emissive.lerp(targetColor, 0.08);
+          activeFaceMat.emissiveIntensity += (0.35 - activeFaceMat.emissiveIntensity) * 0.08;
+        } else {
+          getAllCachedMaterials().forEach((m) => {
+            if (m.emissiveIntensity > 0.001) m.emissiveIntensity *= 0.9;
+          });
+        }
 
         const tr = getCubeTransform(keyframes, progress);
 
@@ -613,8 +662,10 @@ export default function CubeExperience() {
         let targetY = tr.pos[1];
         let targetZ = tr.pos[2];
 
+        const isMobileScreen = window.innerWidth < 768;
+
         // When a section is clearly active AND is in the random heading-track set,
-        // snap cube to sit beside its heading
+        // snap cube to sit beside its heading (desktop) or in the upper-right clearance (mobile)
         if (readyTransitionT >= 1.0 && active.el && active.opacity > 0.6) {
           const parentSection = active.el.parentElement as HTMLElement | null;
           const sectionId = parentSection?.id ?? "";
@@ -623,16 +674,26 @@ export default function CubeExperience() {
             const rect = heading.getBoundingClientRect();
             const onScreen = rect.top < window.innerHeight && rect.bottom > 0;
             if (onScreen) {
-              const isRight = parentSection?.classList.contains('right') ?? false;
-              // Horizontal gutter: cube sits outside the heading edge
-              const gutter = Math.max(72, Math.min(140, window.innerWidth * 0.11));
-              const px = isRight ? rect.left - gutter : rect.right + gutter;
-              // Vertical: upper-third of heading block for a natural beside-title feel
-              const py = rect.top + rect.height * 0.35;
-              const [wx, wy] = screenToWorld(px, py, 0.15);
-              targetX = wx;
-              targetY = wy;
-              targetZ = 0.15;
+              if (isMobileScreen) {
+                // On mobile, position in upper right corner with clearance from text
+                const px = window.innerWidth * 0.82;
+                const py = Math.min(window.innerHeight * 0.28, Math.max(120, rect.top));
+                const [wx, wy] = screenToWorld(px, py, -0.15);
+                targetX = wx;
+                targetY = wy;
+                targetZ = -0.15;
+              } else {
+                const isRight = parentSection?.classList.contains('right') ?? false;
+                // Horizontal gutter: cube sits outside the heading edge
+                const gutter = Math.max(72, Math.min(140, window.innerWidth * 0.11));
+                const px = isRight ? rect.left - gutter : Math.max(rect.right + gutter, window.innerWidth * 0.70);
+                // Vertical: upper-third of heading block for a natural beside-title feel
+                const py = rect.top + rect.height * 0.35;
+                const [wx, wy] = screenToWorld(px, py, 0.15);
+                targetX = wx;
+                targetY = wy;
+                targetZ = 0.15;
+              }
             }
           }
         }
@@ -643,13 +704,13 @@ export default function CubeExperience() {
           smoothPosInit = true;
         }
 
-        const idleFloatX = Math.sin(idleT * 0.38) * 0.025;
-        const idleFloatY = Math.sin(idleT * 0.60) * 0.04;
-        const idleFloatZ = Math.sin(idleT * 0.45) * 0.03;
-        const idleRotX   = Math.sin(idleT * 0.28) * 0.04;
+        const idleFloatX = prefersReducedMotion ? 0 : Math.sin(idleT * 0.38) * 0.025;
+        const idleFloatY = prefersReducedMotion ? 0 : Math.sin(idleT * 0.60) * 0.04;
+        const idleFloatZ = prefersReducedMotion ? 0 : Math.sin(idleT * 0.45) * 0.03;
+        const idleRotX   = prefersReducedMotion ? 0 : Math.sin(idleT * 0.28) * 0.04;
 
         let activePos: number[];
-        let activeScale = tr.scale;
+        let activeScale = isMobileScreen ? tr.scale * 0.52 : tr.scale;
         let activeRotY  = tr.rotY;
 
         if (readyTransitionT < 1.0) {
@@ -662,6 +723,9 @@ export default function CubeExperience() {
           smoothPosZ = lerpFn(0.0, targetZ, t);
           activeScale = lerpFn(0.42, tr.scale, t);
           activeRotY  = lerpFn(loaderEndRotY, tr.rotY, t);
+        } else if (prefersReducedMotion) {
+          // Snap instead of gliding — no continuous lerp-chase motion
+          smoothPosX = targetX; smoothPosY = targetY; smoothPosZ = targetZ;
         } else {
           // Continuously glide toward heading target
           const spd = 0.032;
@@ -721,6 +785,7 @@ export default function CubeExperience() {
       window.removeEventListener("load", recomputeKeyframes);
       window.removeEventListener("pointermove", onPointerMove);
       muteBtn?.removeEventListener("click", onMuteClick);
+      skipBtn?.removeEventListener("click", onSkipClick);
       clearTimeout(resizeTimer);
       document.documentElement.classList.remove("locked");
       attachedElements.forEach((el) => {
@@ -745,34 +810,6 @@ export default function CubeExperience() {
       <div id="custom-cursor" />
       <div id="cursor-ring" />
 
-      {/* Futuristic HUD Corner Reticles */}
-      <div className="hud-corner top-left" />
-      <div className="hud-corner top-right" />
-      <div className="hud-corner bottom-left" />
-      <div className="hud-corner bottom-right" />
-
-      {/* Cybernetic HUD telemetry panels */}
-      <div className="hud-stats-panel left-panel">
-        <div>SYS_ACTIVE // TRUE</div>
-        <div>CORE_TEMP // NOMINAL</div>
-        <div id="hud-time">UPTIME // 00:00:00</div>
-      </div>
-
-      <div className="hud-stats-panel bottom-left-panel">
-        <div>CURS_X // <span id="hud-curs-x">0</span></div>
-        <div>CURS_Y // <span id="hud-curs-y">0</span></div>
-      </div>
-
-      <div className="hud-stats-panel right-panel">
-        <div>SOLVE_PCT // <span id="hud-solve-pct">0%</span></div>
-        <div>ALGO_NODE // <span id="hud-active-node">INTRO</span></div>
-      </div>
-
-      <div className="hud-stats-panel bottom-right-panel">
-        <div>CUBE_ROT_Y // <span id="hud-rot-y">0.000</span></div>
-        <div>MATRIX_DIM // 3X3X3</div>
-      </div>
-
       <canvas ref={canvasRef} id="cube-canvas" />
       <svg id="leader-svg">
         <line ref={leaderLineRef} x1={0} y1={0} x2={0} y2={0} stroke="#00cc55" strokeWidth={1.5} strokeDasharray="4 4" opacity={0} />
@@ -784,17 +821,26 @@ export default function CubeExperience() {
         <div className="loader-track">
           <div className="loader-fill" ref={loaderFillRef} />
         </div>
+        <button id="skip-intro" className="skip-intro" type="button">Skip intro →</button>
       </div>
 
+      {/* "Case file" widget — the cube's solve % and current chapter/project,
+          restyled from the old hidden HUD into a visible zine-style card. */}
       <div className="hud" id="hud" ref={hudRef}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px", gap: "20px" }}>
-          <button id="hud-mute" className="mute-btn" aria-label="Mute sound">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-          </button>
-          <div className="move" ref={moveLabelRef}>—</div>
+        <div className="hud-case-tag">
+          <span>Case File</span>
+          <span id="hud-solve-pct">0%</span>
+        </div>
+        <div className="hud-row">
+          <span className="hud-node" id="hud-active-node">Intro</span>
         </div>
         <div className="progress-track" ref={progressTrackRef} />
-        <div className="caption">cube state</div>
+        <div className="hud-row hud-row-bottom">
+          <div className="move" ref={moveLabelRef}>—</div>
+          <button id="hud-mute" className="mute-btn" aria-label="Sound: Off (Click to enable)" title="Sound: Off (Click to enable)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+          </button>
+        </div>
       </div>
     </>
   );

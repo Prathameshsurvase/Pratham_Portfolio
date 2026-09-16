@@ -8,6 +8,7 @@ import Projects from "@/components/sections/Projects";
 import Cta from "@/components/sections/Cta";
 import SolvedState from "@/components/sections/SolvedState";
 import Doodles from "@/components/ui/Doodles";
+import MarginTrail from "@/components/ui/MarginTrail";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import SectionDivider from "@/components/ui/SectionDivider";
 
@@ -19,29 +20,30 @@ export default function Home() {
       <ScrollReveal />
       <main id="main-content">
         <Doodles />
+        <MarginTrail />
         <Hero />
         <SectionDivider
-          num="I"
-          label="The Algorithm"
-          note="Phase 01 — Tools & Stack"
-        />
-        <Tools />
-        <SectionDivider
-          num="II"
-          label="The Journey"
-          note="Phase 02 — Experience & Growth"
-        />
-        <Experience />
-        <SectionDivider
-          num="III"
-          label="Solved Challenges"
-          note="Phase 03 — Projects & Work"
+          num="01"
+          label="Projects & Work"
+          note="Phase 01 // Selected Work"
         />
         <Projects />
         <SectionDivider
-          num="IV"
-          label="The Final Move"
-          note="Phase 04 — Let's Collaborate"
+          num="02"
+          label="Career Experience"
+          note="Phase 02 // Career Journey"
+        />
+        <Experience />
+        <SectionDivider
+          num="03"
+          label="Tools & Stack"
+          note="Phase 03 // Craft & Stack"
+        />
+        <Tools />
+        <SectionDivider
+          num="04"
+          label="Let's Connect"
+          note="Phase 04 // Next Steps"
         />
         <Cta />
         <SolvedState />

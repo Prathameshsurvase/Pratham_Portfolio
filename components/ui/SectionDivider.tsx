@@ -2,9 +2,9 @@
 import { useEffect, useRef } from "react";
 
 interface Props {
-  num: string;      // "I", "II", "III"
-  label: string;    // "The Algorithm"
-  note: string;     // "Phase 01 — Tools & Stack"
+  num: string;      // "01", "02", "03", "04"
+  label: string;    // "Featured Work", "Career Journey", etc.
+  note: string;     // "Phase 01 — Solved Challenges", etc.
 }
 
 export default function SectionDivider({ num, label, note }: Props) {
@@ -15,44 +15,24 @@ export default function SectionDivider({ num, label, note }: Props) {
     if (!el) return;
     const obs = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) el.classList.add("in-view"); },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
   return (
-    <div className="chapter-divider" ref={ref}>
-      {/* Giant ghost numeral — watermark in the background */}
-      <span className="chapter-ghost" aria-hidden="true">{num}</span>
-
-      <div className="chapter-inner">
-        {/* Top ink rule */}
-        <div className="chapter-rule" />
-
-        {/* Meta row */}
-        <div className="chapter-meta">
-          <span className="chapter-eyebrow">{note}</span>
-          <span className="chapter-note stamp-in">✦</span>
-        </div>
-
-        {/* Big italic chapter label — word-clip reveal */}
-        <div className="chapter-label">
-          {label.split(" ").map((word, i) => (
-            <span key={i} className="word-clip" style={{ marginRight: "0.35em" }}>
-              <span
-                className="word-clip-inner"
-                style={{ transitionDelay: `${180 + i * 100}ms` }}
-              >
-                {word}
-              </span>
-            </span>
-          ))}
-        </div>
-
-        {/* Bottom ink rule */}
-        <div className="chapter-rule" style={{ transitionDelay: "0.35s" }} />
+    <div className="modern-divider" ref={ref}>
+      <div className="modern-divider-line" />
+      <div className="modern-divider-center">
+        <span className="modern-divider-chip">
+          <span className="chip-dot" />
+          {note}
+        </span>
+        <h3 className="modern-divider-title">{label}</h3>
       </div>
+      <div className="modern-divider-line" />
     </div>
   );
 }
+

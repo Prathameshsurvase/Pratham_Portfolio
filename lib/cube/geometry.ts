@@ -2,18 +2,18 @@ import * as THREE from "three";
 import type { HomePosition } from "./engine";
 
 export const STICKER_COLORS = {
-  px: "#e0432a",
-  nx: "#f5901f",
-  py: "#fbfbf8",
-  ny: "#fdd835",
-  pz: "#22a04b",
-  nz: "#2452e8",
+  px: "#ef4444", // Crisp Modern Red
+  nx: "#f97316", // Vibrant Sunset Orange
+  py: "#ffffff", // Pure Crisp White
+  ny: "#facc15", // Radiant Canary Yellow
+  pz: "#10b981", // Vibrant Emerald Green
+  nz: "#2563eb", // Brilliant Royal Blue
 } as const;
 
-type FaceKey = keyof typeof STICKER_COLORS;
+export type FaceKey = keyof typeof STICKER_COLORS;
 
 /** One rounded-corner colored square per sticker, baked into a texture on a
- * black-plastic background — this IS the visible gap/border between cubies,
+ * solid black plastic background — this IS the visible gap/border between cubies,
  * so there's no separate overlapping geometry to misalign or z-fight. */
 const faceTextureCache = new Map<string, THREE.CanvasTexture>();
 function getFaceTexture(hex: string | null): THREE.CanvasTexture {
@@ -26,16 +26,20 @@ function getFaceTexture(hex: string | null): THREE.CanvasTexture {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#0a0a0c";
+  
+  // Solid pure black chassis background (clean pitch black edges)
+  ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, size, size);
 
   if (hex) {
-    const pad = 26;
-    const r = 24;
+    const pad = 24;
+    const r = 22;
     const x = pad;
     const y = pad;
     const w = size - pad * 2;
     const h = size - pad * 2;
+    
+    // Rounded sticker facet
     ctx.beginPath();
     ctx.moveTo(x + r, y);
     ctx.arcTo(x + w, y, x + w, y + h, r);
@@ -46,9 +50,10 @@ function getFaceTexture(hex: string | null): THREE.CanvasTexture {
     ctx.fillStyle = hex;
     ctx.fill();
 
+    // Subtle glossy top sheen for physical sticker feel
     const grad = ctx.createLinearGradient(0, y, 0, y + h * 0.55);
-    grad.addColorStop(0, "rgba(255,255,255,0.3)");
-    grad.addColorStop(1, "rgba(255,255,255,0)");
+    grad.addColorStop(0, "rgba(255, 255, 255, 0.32)");
+    grad.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.fillStyle = grad;
     ctx.fill();
   }
@@ -67,7 +72,7 @@ function getFaceMaterial(hex: string | null): THREE.MeshStandardMaterial {
   if (cached) return cached;
   const mat = new THREE.MeshStandardMaterial({
     map: getFaceTexture(hex),
-    roughness: hex ? 0.78 : 0.82,
+    roughness: hex ? 0.38 : 0.85,
     metalness: 0,
   });
   materialCache.set(cacheKey, mat);
@@ -76,6 +81,24 @@ function getFaceMaterial(hex: string | null): THREE.MeshStandardMaterial {
 
 export function getAllCachedMaterials(): THREE.MeshStandardMaterial[] {
   return Array.from(materialCache.values());
+}
+
+/** The px/nx/py/ny/pz/nz ↔ home-coordinate mapping, extracted so callers
+ * (e.g. the project-focus cube highlight) don't re-derive it. */
+export function homeHasFaceColor(home: HomePosition, key: FaceKey): boolean {
+  switch (key) {
+    case "px": return home.x === 1;
+    case "nx": return home.x === -1;
+    case "py": return home.y === 1;
+    case "ny": return home.y === -1;
+    case "pz": return home.z === 1;
+    case "nz": return home.z === -1;
+    default: return false;
+  }
+}
+
+export function getFaceMaterialForKey(key: FaceKey): THREE.MeshStandardMaterial {
+  return getFaceMaterial(STICKER_COLORS[key]);
 }
 
 export function materialsForCubelet(home: HomePosition): THREE.MeshStandardMaterial[] {
@@ -91,8 +114,8 @@ export function materialsForCubelet(home: HomePosition): THREE.MeshStandardMater
 
 export function makeCornerCapMaterial(): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
-    color: 0x0a0a0c,
-    roughness: 0.85,
+    color: 0x000000, // Pure pitch black edges and corner bevels (zero grey)
+    roughness: 0.95,
     metalness: 0,
     transparent: true,
     opacity: 1,
