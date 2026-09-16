@@ -6,8 +6,6 @@ import Tools from "@/components/sections/Tools";
 import Experience from "@/components/sections/Experience";
 import Projects from "@/components/sections/Projects";
 import Cta from "@/components/sections/Cta";
-import Doodles from "@/components/ui/Doodles";
-import MarginTrail from "@/components/ui/MarginTrail";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import SectionDivider from "@/components/ui/SectionDivider";
 
@@ -18,8 +16,6 @@ export default function Home() {
       <Header />
       <ScrollReveal />
       <main id="main-content">
-        <Doodles />
-        <MarginTrail />
         <Hero />
         <SectionDivider
           num="01"

@@ -100,7 +100,7 @@ const PROJECTS: CaseStudy[] = [
     image: "/images/projects/it-care-center.jpg",
     imageCaption: "Enterprise IT service console: real-time incident queue, hardware asset tracking tree, and technician resolution SLA timers.",
     metrics: [
-      { label: "Ticket Resolution", value: "-42% Time" },
+      { label: "Ticket Resolution", value: "-42%" },
       { label: "First-Contact Fix", value: "+35%" },
       { label: "Self-Service Use", value: "62% Adoption" },
     ],
@@ -128,7 +128,7 @@ const PROJECTS: CaseStudy[] = [
     image: "/images/projects/procurement-portal.jpg",
     imageCaption: "Enterprise procurement dashboard: side-by-side vendor quotation comparison, multi-tier PO approval chain, and spend analysis charts.",
     metrics: [
-      { label: "Procurement Cycle", value: "-50% Days" },
+      { label: "Procurement Cycle", value: "-50%" },
       { label: "Cost Savings", value: "18.5%" },
       { label: "Compliance Rate", value: "99.8%" },
     ],
@@ -390,6 +390,9 @@ export default function Projects() {
                       className="folder-project-img"
                       priority={i === 0}
                     />
+                    <span className="folder-image-disclaimer">
+                      ✦ AI generated · Not actual UI
+                    </span>
                   </div>
 
                   {/* Clean Folder Info: Project Title & Minimal Action */}
